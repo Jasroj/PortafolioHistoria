@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio de Evidencias - FH-302</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .notebook {
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+            position: relative;
+            cursor: pointer;
+            overflow-x: hidden;
+        }
+
+        .notebook::before {
+            content: '';
+            position: absolute;
+            left: 80px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ff6b6b;
+            z-index: 2;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+            padding: 60px 100px 100px 120px;
+            transition: transform 0.6s ease-in-out, opacity 0.3s ease;
+            opacity: 0;
+            transform: translateX(100%);
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .page.prev {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        .page-header {
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .page-date {
+            color: #666;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        .page-content {
+            line-height: 1.6;
+            color: #333;
+            text-align: justify;
+        }
+
+        .page-content h3 {
+            color: #2c3e50;
+            margin: 15px 0 10px 0;
+            font-size: 1.2em;
+        }
+
+        .page-content p {
+            margin-bottom: 15px;
+        }
+
+        .page-content ul {
+            margin: 10px 0 15px 30px;
+        }
+
+        .page-content li {
+            margin-bottom: 8px;
+        }
+
+        .page-content strong {
+            color: #2c3e50;
+        }
+
+        .page-content em {
+            color: #7f8c8d;
+        }
+
+        .page-image {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            color: #666;
+            font-style: italic;
+            object-fit: cover;
+        }
+
+        .page-image img {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #2980b9;
+        }
+
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .page-counter {
+            position: fixed;
+            bottom: 20px;
+            left: 100px;
+            color: #666;
+            font-size: 0.9em;
+            z-index: 10;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .cover-page {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .cover-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .cover-subtitle {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .cover-course {
+            font-size: 1em;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        .cover-author {
+            font-size: 1.1em;
+            margin-top: 20px;
+        }
+
+        /* Líneas del cuaderno */
+        .page:not(.cover-page)::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 120px;
+            right: 100px;
+            bottom: 0;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 28px,
+                #e3e3e3 28px,
+                #e3e3e3 30px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .page-content {
+            position: relative;
+            z-index: 2;
+            background: white;
+        }
+
+        /* Click areas */
+        .click-area {
+            position: fixed;
+            top: 20%;
+            bottom: 20%;
+            width: 15%;
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        .click-prev {
+            left: 0;
+            cursor: w-resize;
+        }
+
+        .click-next {
+            right: 0;
+            cursor: e-resize;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page {
+                padding: 40px 40px 80px 80px;
+            }
+            
+            .notebook::before {
+                left: 40px;
+            }
+            
+            .page:not(.cover-page)::after {
+                left: 80px;
+                right: 40px;
+            }
+            
+            .page-counter {
+                left: 60px;
+            }
+            
+            .page-title {
+                font-size: 1.4em;
+            }
+            
+            .cover-title {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notebook">
+        <!-- Portada -->
+        <div class="page active cover-page" data-page="0">
+            <h1 class="cover-title">Portafolio de Evidencias</h1>
+            <h2 class="cover-subtitle">Historia de la Ciencia, la Técnica y la Tecnología</h2>
+            <p class="cover-course">FH-302 | Segundo Cuatrimestre 2025</p>
+            <p class="cover-course">Profesor: Fabián Vargas Román</p>
+            <p class="cover-author">Jason Rojas Salas</p>
+        </div>
+
+        <!-- Primera Clase -->
+        <div class="page" data-page="1">
+            <div class="page-header">
+                <h2 class="page-title">Semana 1 - Sesión presencial</h2>
+                <p class="page-date">Fecha: 22/05/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Aula: 304</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana1.jpg" alt="Primera clase" onerror="this.parentElement.innerHTML='Imagen semana 1'">
+            </div>
+            <div class="page-content">
+                <p>En esta primera sesión del curso, tuvimos la oportunidad de conocer al profesor Fabián Vargas Román, quien nos dio una cordial bienvenida al segundo cuatrimestre. La clase se desarrolló de manera presencial en el aula 304, y sirvió como punto de partida para comprender los objetivos, las dinámicas de trabajo y los compromisos que asumiremos durante el transcurso del ciclo lectivo.</p>
+
+                <p>Durante la clase, realizamos un análisis detallado del programa del curso, lo cual nos permitió familiarizarnos con los contenidos temáticos, las competencias que se espera que desarrollemos, así como la estructura de evaluación. Esta revisión fue clave para tener una visión clara del enfoque del curso y la importancia que tiene en la formación profesional de cada uno de nosotros, especialmente en lo que respecta a la comprensión crítica del desarrollo histórico de la ciencia, la técnica y la tecnología.</p>
+
+                <p>Posteriormente, se procedió a la formación de comunidades de trabajo. Esta actividad consistió en organizarnos en grupos que se mantendrán durante el cuatrimestre para desarrollar un trabajo de investigación. Este componente colaborativo del curso me parece muy enriquecedor, ya que fomenta el trabajo en equipo y permite abordar los temas desde diversas perspectivas.</p>
+
+                <p>El profesor también presentó una serie de temas disponibles para los trabajos de investigación. Aunque aún no se nos solicitó elegir un tema de inmediato, se nos motivó a ir reflexionando sobre nuestras áreas de interés para que, como grupo, podamos seleccionar el que mejor se ajuste a nuestras inquietudes académicas.</p>
+
+                <p>Finalmente, se aplicó un diagnóstico general para conocer nuestras ideas previas, intereses y nivel de familiaridad con los conceptos centrales del curso. Este ejercicio resultó útil tanto para el docente como para nosotros, ya que permitió evidenciar el punto de partida desde el cual construiremos nuestros aprendizajes.</p>
+
+                <p>En resumen, esta primera clase me dejó una impresión muy positiva. Siento que el curso tiene un enfoque bien estructurado, con objetivos claros y con un componente investigativo que promete ser muy interesante. Me encuentro motivado para aprender y desarrollar un pensamiento más crítico sobre cómo la ciencia, la técnica y la tecnología han influido ---y continúan influyendo--- en la sociedad.</p>
+            </div>
+        </div>
+
+        <!-- Segunda Clase .-->
+        <div class="page" data-page="2">
+            <div class="page-header">
+                <h2 class="page-title">Semana 2 - Sesión presencial</h2>
+                <p class="page-date">Fecha: 29/05/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Aula: 304, Eco Campus</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana2.jpg" alt="Segunda clase" onerror="this.parentElement.innerHTML='Imagen semana 2'">
+            </div>
+            <div class="page-content">
+                <p>En esta segunda sesión del curso, la clase se llevó a cabo de forma presencial en el aula 304 del Eco Campus. El objetivo principal de la jornada fue <strong>reconocer los alcances de la ciencia, la técnica y la tecnología desde la prehistoria hasta la llegada del mundo civilizado</strong>. Esta temática nos permitió adentrarnos en los orígenes del conocimiento humano y cómo, desde tiempos remotos, las sociedades han desarrollado saberes fundamentales para su supervivencia y evolución.</p>
+
+                <p>Durante la clase, el profesor nos guió a través de un recorrido histórico que abarcó desde las primeras manifestaciones de pensamiento técnico en las sociedades primitivas, hasta el surgimiento de las primeras civilizaciones organizadas. Pudimos observar cómo, incluso antes del surgimiento de la escritura, los seres humanos ya aplicaban conocimientos empíricos para resolver problemas prácticos: desde la fabricación de herramientas de piedra, hasta el dominio del fuego, la caza organizada, la agricultura y la domesticación de animales.</p>
+
+                <p>Reflexionamos sobre cómo la <strong>técnica</strong> surgió inicialmente como una respuesta directa a las necesidades inmediatas del ser humano, mientras que la <strong>ciencia</strong> ---en sus formas más primitivas--- se fue gestando a partir de la observación de los fenómenos naturales y la transmisión oral del conocimiento. La <strong>tecnología</strong>, por su parte, fue entendida como la aplicación organizada y sistemática de ese conocimiento, siendo un puente entre la teoría y la práctica.</p>
+
+                <p>Me pareció especialmente interesante cómo el curso plantea la importancia de no subestimar los avances del período prehistórico, ya que muchas de las bases del desarrollo posterior nacen precisamente en este contexto. Comprender este periodo me ayudó a valorar el ingenio humano y su capacidad de adaptación, además de establecer conexiones entre el pasado y la forma en que vivimos hoy.</p>
+
+                <p>Esta clase sentó las bases para entender que la ciencia, la técnica y la tecnología no son fenómenos aislados del contexto social e histórico, sino que están íntimamente ligados al desarrollo de las civilizaciones y responden a las necesidades de cada época.</p>
+            </div>
+        </div>
+
+        <!-- Tercera Clase -->
+        <div class="page" data-page="3">
+            <div class="page-header">
+                <h2 class="page-title">Semana 3 - Clase en línea (asincrónica)</h2>
+                <p class="page-date">Fecha: 05/06/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Asincrónica</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana3.png" alt="Tercera clase" onerror="this.parentElement.innerHTML='Imagen semana 3'">
+            </div>
+            <div class="page-content">
+                <p>Durante la tercera semana del curso, la clase se desarrolló de manera asincrónica a través de la plataforma virtual. Las actividades programadas para esta sesión nos brindaron la oportunidad de avanzar de forma autónoma tanto en el <strong>proyecto de investigación grupal</strong> como en el <strong>Foro #1</strong>, lo cual implicó organización, comunicación efectiva con el grupo de trabajo y una participación reflexiva en el entorno digital.</p>
+
+                <p>Como primera tarea, se nos indicó que cada <strong>comunidad de trabajo</strong> debía redactar el <strong>objetivo general</strong> y al menos <strong>tres objetivos específicos</strong> del trabajo de investigación. Esta actividad fue fundamental para comenzar a delimitar y enfocar el tema elegido por nuestro grupo, asegurándonos de que sea viable, relevante y acorde con los propósitos del curso. Para ello, nos reunimos de manera virtual, intercambiamos ideas y comenzamos también la <strong>búsqueda de fuentes bibliográficas confiables</strong>, que nos permitan construir una base teórica sólida para el desarrollo del proyecto. Aunque la entrega formal de este avance será más adelante, nos pareció importante aprovechar esta semana para dejar claro el rumbo que tomará nuestra investigación.</p>
+
+                <p>La segunda parte de la clase consistió en la participación en el <strong>Foro #1</strong>, disponible en la pestaña correspondiente dentro de la plataforma. Este foro representó una excelente oportunidad para expresar nuestras ideas, aplicar los conocimientos adquiridos hasta el momento y reflexionar junto a nuestros compañeros sobre los temas abordados en las primeras clases. La dinámica del foro me permitió leer diferentes puntos de vista y enriquecer mi propio criterio sobre los contenidos discutidos.</p>
+
+                <p>En conclusión, esta clase asincrónica me permitió desarrollar habilidades importantes para el trabajo colaborativo y la gestión del tiempo, además de avanzar de manera significativa en el componente investigativo del curso. Considero que este tipo de sesiones fomenta nuestra autonomía como estudiantes y complementa de manera efectiva las clases presenciales.</p>
+            </div>
+        </div>
+
+        <!-- Semana 4 -->
+        <div class="page" data-page="4">
+            <div class="page-header">
+                <h2 class="page-title">Semana 4 - Clase presencial</h2>
+                <p class="page-date">Fecha: 12/06/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Presencial</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana4.jpg" alt="Semana 4" onerror="this.parentElement.innerHTML='Imagen semana 4'">
+            </div>
+            <div class="page-content">
+                <p>Durante esta cuarta semana, la clase se enfocó en la <strong>línea de tiempo de la historia</strong>, analizando las principales divisiones cronológicas y los acontecimientos que marcaron la evolución de la humanidad desde la Edad Antigua hasta la Edad Contemporánea. Se revisó cómo estas etapas se diferencian entre sí, no solo por fechas, sino también por cambios profundos en la organización social, política, científica y tecnológica.</p>
+
+                <p>En la <strong>Edad Antigua</strong>, se destacaron las grandes civilizaciones como Egipto, Roma y China, así como el desarrollo de sistemas de escritura y organización política. Posteriormente, la <strong>Edad Media</strong> se caracterizó por el dominio de la Iglesia católica, un limitado desarrollo científico y la concepción de la Tierra como el centro del universo. En la <strong>Edad Moderna</strong>, con el descubrimiento de América (1492) y los avances del Renacimiento, se fortaleció el pensamiento científico y la técnica, mientras que la Iglesia comenzó a perder poder. Finalmente, la <strong>Edad Contemporánea</strong>, iniciada con la Revolución Francesa (1789), se definió por grandes avances científicos y tecnológicos, así como por las revoluciones industriales.</p>
+
+                <p>Además de la explicación teórica, se trabajó con un <strong>material gráfico</strong> (la línea de tiempo) que permitió visualizar mejor las transiciones históricas y comprender cómo los procesos se interconectan. Este recurso visual fue clave para relacionar los hechos históricos con el desarrollo de la ciencia y la tecnología en cada época.</p>
+            </div>
+        </div>
+
+        <!-- Semana 5 -->
+        <div class="page" data-page="5">
+            <div class="page-header">
+                <h2 class="page-title">Semana 5 - Clase en línea (asincrónica)</h2>
+                <p class="page-date">Fecha: 19/06/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Asincrónica</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana5.png" alt="Semana 5" onerror="this.parentElement.innerHTML='Imagen semana 5'">
+            </div>
+            <div class="page-content">
+                <p>Durante la quinta semana del curso, la clase se desarrolló en modalidad asincrónica y estuvo centrada en la <strong>entrega del Avance 5 del trabajo de investigación</strong>. Cada grupo debía subir el documento correspondiente a la plataforma, con el fin de mostrar el progreso alcanzado en el proyecto colaborativo.</p>
+
+                <h3>El avance solicitado debía incluir los siguientes apartados:</h3>
+                <ul>
+                    <li>Una <strong>introducción</strong> clara y coherente.</li>
+                    <li>Un <strong>objetivo general</strong> definido.</li>
+                    <li>Tres o cuatro <strong>objetivos específicos</strong> redactados de manera precisa.</li>
+                    <li>Una parte inicial del <strong>desarrollo del trabajo</strong>, acompañada de citas y referencias correspondientes.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Semana 6 -->
+        <div class="page" data-page="6">
+            <div class="page-header">
+                <h2 class="page-title">Semana 6 - Clase en línea (video y actividades)</h2>
+                <p class="page-date">Fecha: 26/06/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Asincrónica</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana6.jpg" alt="Semana 6 - Machu Picchu" onerror="this.parentElement.innerHTML='Imagen semana 6'">
+            </div>
+            <div class="page-content">
+                <p>En la sexta semana del curso, la clase se trabajó de manera asincrónica a partir de un <strong>video educativo sobre Machu Picchu</strong> y dos documentos de apoyo que orientaron la actividad grupal. El propósito fue comprender la relevancia histórica, arquitectónica y tecnológica de esta ciudad incaica, así como reconocer las soluciones ingeniosas aplicadas en su construcción.</p>
+
+                <h3>A partir del material, analizamos los siguientes aspectos principales:</h3>
+                <ul>
+                    <li>El <strong>emperador Pachacútec</strong> fue quien ordenó la construcción de Machu Picchu.</li>
+                    <li>La ubicación en un <strong>terreno montañoso</strong>, con lluvias intensas y riesgo de deslizamientos, representó grandes desafíos para su edificación.</li>
+                    <li>Las <strong>terrazas</strong> cumplían una doble función: evitar la erosión y posibilitar el cultivo.</li>
+                    <li>Para trasladar las piedras se emplearon <strong>rampas, rodillos de madera y mano de obra humana</strong>.</li>
+                    <li>Frente al exceso de lluvias, los incas desarrollaron un <strong>sistema de drenaje subterráneo</strong> con capas de grava, arena y piedra.</li>
+                    <li>Los techos eran fijados con <strong>troncos cruzados o vigas de madera encajadas en la piedra</strong>.</li>
+                    <li>El ensamblaje de muros se hizo mediante la técnica de <strong>piedra seca</strong>, que consistía en pulir y encajar cada bloque con gran precisión.</li>
+                    <li>Para el suministro de agua, se construyeron <strong>canales de piedra inclinados</strong> que llevaban el recurso desde manantiales cercanos.</li>
+                </ul>
+
+                <p>El estudio de Machu Picchu me permitió comprender cómo una civilización antigua logró combinar conocimientos técnicos y científicos con un profundo respeto por el entorno natural. Considero que este tema es un claro ejemplo de cómo la historia de la ciencia y la tecnología no solo se centra en Europa, sino también en los grandes aportes de las culturas americanas. Me impresionó la capacidad de los incas para innovar con los recursos disponibles y dejar un legado que aún hoy es admirado en el mundo entero.</p>
+            </div>
+        </div>
+
+        <!-- Semana 7 -->
+        <div class="page" data-page="7">
+            <div class="page-header">
+                <h2 class="page-title">Semana 7 - Clase presencial</h2>
+                <p class="page-date">Fecha: 03/07/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Presencial</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana7.jpg" alt="Semana 7 - Festival" onerror="this.parentElement.innerHTML='Imagen semana 7'">
+            </div>
+            <div class="page-content">
+                <p>En esta séptima semana del curso, tuvimos la oportunidad de participar en el <strong>Festival Lúdico (LuDiCo)</strong>, un evento académico y cultural en el cual se proyectaron cortometrajes tanto costarricenses como latinoamericanos. El propósito de la actividad fue fomentar una <strong>conciencia histórica</strong> a través de producciones audiovisuales que abordan distintas realidades sociales, culturales y políticas.</p>
+
+                <p>Durante la jornada, se presentaron cortos seleccionados oficialmente en las categorías de <strong>Corto Costarricense</strong> y <strong>Corto Latinoamericano</strong>. El corto nacional que más me llamó la atención fue <em>MMO</em>. En la categoría latinoamericana me gustó mucho <em>Una Isla</em> (Venezuela).</p>
+
+                <p>La actividad no solo permitió apreciar la creatividad artística de diferentes realizadores, sino también reflexionar sobre los contextos sociales e históricos que inspiran cada obra. Como complemento, se nos indicó que parte de la evaluación de esta semana consistiría en participar en el <strong>Segundo Foro</strong>, en el cual debíamos discutir las temáticas tratadas en los cortometrajes y analizarlas desde la perspectiva de la ciencia, la técnica y la tecnología.</p>
+            </div>
+        </div>
+
+        <!-- Semana 8 -->
+        <div class="page" data-page="8">
+            <div class="page-header">
+                <h2 class="page-title">Semana 8 - Clase en línea (asincrónica)</h2>
+                <p class="page-date">Fecha: 17/07/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Asincrónica</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana8.png" alt="Semana 8" onerror="this.parentElement.innerHTML='Imagen semana 8'">
+            </div>
+            <div class="page-content">
+                <p>En la octava semana del curso, la clase se desarrolló en modalidad asincrónica con el propósito de participar en el <strong>Foro II</strong>. Esta actividad consistió en reflexionar críticamente sobre una problemática social, política, económica o cultural observada en uno o dos de los cortometrajes proyectados durante el Festival Lúdico. La dinámica buscaba fomentar el análisis, la argumentación razonada y la construcción de conciencia histórica a partir de la producción cinematográfica latinoamericana.</p>
+
+                <h3>Para mi participación, elegí el cortometraje "La Cita":</h3>
+                <p>A través de un lenguaje visual cargado de simbolismo, presenta un retrato profundo de problemáticas sociales y culturales que afectan tanto a Costa Rica como a América Latina. Entre los aspectos más destacados identifiqué:</p>
+
+                <ul>
+                    <li>La <strong>realidad de los trabajadores del campo</strong>, quienes enfrentan condiciones laborales difíciles y limitaciones en el acceso a recursos tecnológicos y de transporte.</li>
+                    <li>La <strong>presión social sobre el rol paterno</strong>, donde se muestra a un padre humilde haciendo un gran esfuerzo por cumplir con su cita más importante: pasar tiempo con su hija.</li>
+                    <li>La <strong>crítica a la precariedad estructural</strong> que enfrentan las clases trabajadoras, donde obstáculos cotidianos como la falta de medios de transporte o la dependencia de objetos básicos se convierten en barreras constantes.</li>
+                    <li>La <strong>ambigüedad en el uso de la tecnología</strong>, reflejada en la interpretación del mensaje recibido, lo que evidencia las dificultades de comunicación en contextos sociales desiguales.</li>
+                </ul>
+
+                <p>Este cortometraje logra transmitir un mensaje poderoso sobre la <strong>desigualdad social, los lazos familiares y la lucha cotidiana del trabajador humilde</strong>, utilizando recursos visuales y narrativos simples pero profundamente significativos.</p>
+            </div>
+        </div>
+
+        <!-- Semana 9 -->
+        <div class="page" data-page="9">
+            <div class="page-header">
+                <h2 class="page-title">Semana 9 - Clase presencial</h2>
+                <p class="page-date">Fecha: 24/07/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Presencial</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana9.jpg" alt="Semana 9" onerror="this.parentElement.innerHTML='Imagen semana 9'">
+            </div>
+            <div class="page-content">
+                <p>En la novena semana del curso, la sesión estuvo dedicada a la <strong>presentación de los proyectos de investigación #2 y #3</strong>, así como al análisis del documental <em>Tecnología romana</em>. Sin embargo, debido a compromisos personales tuve que retirarme antes de que finalizara la clase. Por esta razón, el profesor me indicó que, para efectos de mi portafolio, enfocara el registro en la exposición del <strong>Grupo 3</strong> y en su tema de investigación.</p>
+
+                <h3>Grupo 3: "El universo y alcances tecnológicos para su época"</h3>
+                <p>El trabajo abordó tres ejes principales:</p>
+
+                <p><strong>1. La Teoría del Big Bang:</strong> Se explicó cómo Georges Lemaître propuso esta teoría en 1927 y cómo Edwin Hubble confirmó la expansión del universo. Además, se destacaron las evidencias más relevantes, como la radiación cósmica de fondo y la abundancia de elementos ligeros, que respaldan el modelo del Big Bang.</p>
+
+                <p><strong>2. Los telescopios espaciales Hubble y James Webb:</strong> El grupo expuso los principales aportes del Hubble en la observación de galaxias, la expansión acelerada del universo y el análisis de atmósferas de exoplanetas. Asimismo, presentaron el Telescopio James Webb como el sucesor científico del Hubble, destacando sus ventajas técnicas y su capacidad de observación en el infrarrojo.</p>
+
+                <p><strong>3. El papel de SpaceX en la democratización del espacio:</strong> Se analizó cómo la empresa de Elon Musk ha transformado la exploración espacial mediante cohetes reutilizables, la reducción de costos y el desarrollo de nuevas tecnologías como la nave Starship. También se discutió el impacto social, económico y ético de este fenómeno, cuestionando si realmente representa una democratización del acceso al espacio.</p>
+
+                <p>Aunque no pude permanecer en toda la clase, la exposición del Grupo 3 me permitió profundizar en temas que son clave para entender la historia de la ciencia y la tecnología en el contexto del estudio del universo. Me pareció especialmente interesante cómo se enlazaron conceptos científicos como el Big Bang con avances tecnológicos modernos como el Telescopio James Webb y los aportes de SpaceX.</p>
+            </div>
+        </div>
+
+        <!-- Semana 10 -->
+        <div class="page" data-page="10">
+            <div class="page-header">
+                <h2 class="page-title">Semana 10 - Clase presencial</h2>
+                <p class="page-date">Fecha: 31/07/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Presencial</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana10.jpg" alt="Semana 10" onerror="this.parentElement.innerHTML='Imagen semana 10'">
+            </div>
+            <div class="page-content">
+                <p>Durante esta semana se realizaron las <strong>presentaciones de los proyectos de investigación #4 y #5</strong> y, además, se dedicó un espacio para el análisis de un documental de ciencia y tecnología.</p>
+
+                <h3>Grupo 4: "Avances científicos y tecnológicos en la Edad Moderna (1450-1789)"</h3>
+                <p>El grupo destacó los siguientes aspectos:</p>
+                <ul>
+                    <li>El proceso de <strong>migración del campo a la ciudad</strong>, impulsado por el crecimiento urbano y los cambios económicos.</li>
+                    <li>El papel de la <strong>ciencia en la Edad Moderna</strong>, con figuras como Copérnico, Galileo y Newton, quienes sentaron las bases del método científico.</li>
+                    <li>La relación conflictiva pero también transformadora entre <strong>la Iglesia y la ciencia</strong>, marcada por tensiones como el juicio de Galileo y la Reforma Protestante.</li>
+                    <li>El inicio de la <strong>Primera Revolución Industrial</strong>, con la incorporación del carbón como fuente de energía y la máquina de vapor como símbolo del cambio.</li>
+                    <li>Los avances de la <strong>Segunda Revolución Industrial</strong>, incluyendo el uso de la electricidad, el petróleo, la creación del automóvil, el avión, el teléfono y la radio.</li>
+                    <li>El desarrollo de la <strong>Tercera Revolución Industrial</strong>, donde la informática, la automatización y las energías renovables transformaron la vida moderna.</li>
+                </ul>
+
+                <h3>Grupo 5: "El Universo y alcances tecnológicos para su estudio"</h3>
+                <p>El grupo expuso con énfasis en tres ejes principales:</p>
+                <ul>
+                    <li>El aporte del científico <strong>Stephen Hawking</strong>, especialmente su propuesta de la <strong>radiación de Hawking</strong>, que revolucionó la comprensión de los agujeros negros y estableció un vínculo entre la relatividad general y la mecánica cuántica.</li>
+                    <li>Los <strong>propósitos y desafíos de la exploración de Marte</strong>, donde agencias como la NASA y empresas privadas como SpaceX han desarrollado tecnologías de transporte, aterrizaje y producción de recursos (agua, oxígeno, combustible) para futuros asentamientos humanos.</li>
+                    <li>Los conceptos de <strong>materia oscura y energía oscura</strong>, explicados como componentes fundamentales para entender la estructura y evolución del universo, aunque aún rodeados de grandes enigmas.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Semana 11 -->
+        <div class="page" data-page="11">
+            <div class="page-header">
+                <h2 class="page-title">Semana 11 - Clase presencial</h2>
+                <p class="page-date">Fecha: 07/08/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Presencial</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana11.jpg" alt="Semana 11" onerror="this.parentElement.innerHTML='Imagen semana 11'">
+            </div>
+            <div class="page-content">
+                <p>Durante esta semana se realizaron las <strong>presentaciones de los proyectos de investigación #6 y #7</strong>, además de un espacio destinado al análisis de un documental de ciencia y tecnología. Como pertenecí al Grupo 7, mi participación en esta semana se enfocará en comentar la exposición del <strong>Grupo 6</strong>, cuyo trabajo se tituló <em>"Desarrollo tecnológico en Costa Rica y su aporte en la economía y sociedad"</em>.</p>
+
+                <p>Este proyecto presentó un análisis profundo de cómo la tecnología se ha convertido en un motor clave para la transformación de Costa Rica, pasando de una economía basada en monocultivos agrícolas a un país reconocido internacionalmente por la producción y exportación de bienes tecnológicos.</p>
+
+                <h3>Entre los puntos más relevantes se destacaron:</h3>
+                <ul>
+                    <li><strong>Dispositivos médicos:</strong> Costa Rica se ha consolidado como un líder en la exportación de equipo médico, pasando de representar un 5% de las exportaciones en el año 2000 a un 43% en 2023. Estos incluyen productos desde guantes y jeringas hasta dispositivos complejos como marcapasos y equipos de monitoreo.</li>
+                    <li><strong>Productos electrónicos:</strong> El país ha desarrollado capacidades de fabricación y diseño en este sector desde la llegada de Intel en 1997. Actualmente, Costa Rica exporta circuitos integrados y servicios relacionados, con destinos principales en EE. UU., China y América Central.</li>
+                    <li><strong>Avances en la formación académica:</strong> Se resaltó la apertura de nuevas carreras en universidades públicas y privadas, como Desarrollo de Aplicaciones de Software, Ciberseguridad y Animación Digital, que preparan profesionales competitivos a nivel internacional.</li>
+                    <li><strong>Industria del ensamble tecnológico:</strong> Empresas como Intel han establecido centros de investigación, ensamblaje y servicios globales, generando empleo de calidad y transferencia de conocimiento.</li>
+                    <li><strong>Desafíos estructurales:</strong> A pesar de los avances, se enfatizó la persistente brecha digital entre zonas urbanas y rurales, así como los retos que plantea la incorporación de tecnologías emergentes como la inteligencia artificial.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Semana 12 -->
+        <div class="page" data-page="12">
+            <div class="page-header">
+                <h2 class="page-title">Semana 12 - Clase en línea (asincrónica)</h2>
+                <p class="page-date">Fecha: 14/08/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Asincrónica</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana12.png" alt="Semana 12" onerror="this.parentElement.innerHTML='Imagen semana 12'">
+            </div>
+            <div class="page-content">
+                <p>En la duodécima semana del curso, la actividad consistió en la <strong>participación en el tercer foro</strong>, el cual abordó la temática del <strong>hidrógeno como combustible del futuro</strong>. El objetivo principal fue promover la reflexión crítica y el análisis argumentado sobre la viabilidad de esta fuente de energía en el contexto global y nacional, basándose en un artículo titulado <em>"Hidrógeno, combustible del futuro: ¿por qué, cómo y dónde?"</em> y en un video explicativo sobre el tema.</p>
+
+                <h3>En mi participación, destaqué varios argumentos que respaldan la importancia del hidrógeno:</h3>
+
+                <p><strong>1. Energía limpia y sostenible:</strong> El hidrógeno no emite CO₂ ni contaminantes en su uso, produciendo únicamente vapor de agua. Además, si se genera con energías renovables como la solar o eólica, representa un ciclo energético limpio y sostenible (Peretti & Visintin).</p>
+
+                <p><strong>2. Versatilidad tecnológica:</strong> Puede emplearse tanto en el transporte como en la generación eléctrica estacionaria, con mayor eficiencia que los motores convencionales, especialmente mediante celdas de combustible.</p>
+
+                <p><strong>3. Aplicación en Costa Rica:</strong> Resalté el caso del científico costarricense <strong>Franklin Chang Díaz</strong>, quien con su empresa <em>Ad Astra Rocket Company</em> ha desarrollado proyectos para producir hidrógeno mediante electrólisis, almacenarlo y usarlo en transporte y energía limpia, generando incluso agua pura como subproducto (Pietro Habla Con, 2023; Mapfre Global Risks, 2020).</p>
+
+                <p><strong>4. Economía resiliente y descentralizada:</strong> El hidrógeno permite generar, almacenar y utilizar energía localmente, reduciendo la dependencia de combustibles fósiles y fortaleciendo la seguridad energética.</p>
+
+                <p>El foro me permitió reflexionar sobre cómo la ciencia y la tecnología pueden aportar soluciones concretas a los problemas energéticos y ambientales que enfrenta el mundo. Considero que el hidrógeno no solo es una promesa de futuro, sino una oportunidad presente que debe aprovecharse con políticas públicas, inversión en investigación y educación en nuevas competencias.</p>
+            </div>
+        </div>
+
+        <!-- Semana 13 -->
+        <div class="page" data-page="13">
+            <div class="page-header">
+                <h2 class="page-title">Semana 13 - Clase presencial</h2>
+                <p class="page-date">Fecha: 21/08/2025 | Curso: FH-302 | Profesor: Fabián Vargas Román | Modalidad: Presencial</p>
+            </div>
+            <div class="page-image">
+                <img src="img/semana13.jpg" alt="Semana 13" onerror="this.parentElement.innerHTML='Imagen semana 13'">
+            </div>
+            <div class="page-content">
+                <p>En esta décima tercera semana se desarrollaron dos actividades principales: la <strong>presentación del proyecto de investigación #8</strong> y una dinámica de reflexión en torno a <strong>inventos destacados de los siglos XX y XXI</strong>.</p>
+
+                <h3>Grupo 8: "Los avances científicos de los últimos años"</h3>
+                <p>La investigación se enfocó en dos ejes fundamentales: la <strong>nanotecnología</strong> y la <strong>robotización</strong>.</p>
+
+                <h3>Entre los puntos más destacados de la exposición se señalaron:</h3>
+
+                <p><strong>Nanotecnología:</strong> definida como el estudio y manipulación de materiales a escala nanométrica (1 a 100 nm). Se explicó su origen a partir de la propuesta de Richard Feynman en 1959 y la creación del microscopio de efecto túnel en 1981, que permitió observar directamente estos materiales. Sus aplicaciones actuales incluyen:</p>
+
+                <ul>
+                    <li><strong>Medicina:</strong> tratamientos más efectivos contra el cáncer y enfermedades neurodegenerativas mediante nanomateriales selectivos.</li>
+                    <li><strong>Agricultura y alimentos:</strong> uso de nanobiosensores para detectar patógenos y mejorar empaques alimentarios.</li>
+                    <li><strong>Industria textil y materiales:</strong> desarrollo de telas inteligentes y materiales más ligeros y resistentes.</li>
+                    <li><strong>Cosmética:</strong> productos con nanocompuestos que mejoran propiedades y estabilidad.</li>
+                    <li><strong>Electrónica:</strong> avances con nanotubos de carbono y grafeno para microchips y pantallas flexibles.</li>
+                </ul>
+
+                <p><strong>Robotización:</strong> se expusieron ejemplos de robots avanzados como <strong>Ameca 2.0</strong>, el más expresivo en interacción humano-robot; <strong>Tesla Optimus Gen 3</strong>, diseñado para tareas domésticas e industriales; y <strong>Atlas NG de Boston Dynamics</strong>, capaz de ejecutar maniobras complejas. También se discutieron sus beneficios (mayor productividad, precisión, reducción de accidentes) y sus desventajas (pérdida de empleos, dependencia tecnológica, reducción del contacto humano).</p>
+
+                <p>Además, se subrayaron las <strong>implicaciones sociales</strong> de estas tecnologías, como la necesidad de capacitar y reentrenar trabajadores desplazados por la robotización, y de mantener el equilibrio entre eficiencia tecnológica e interacción humana, especialmente en áreas sensibles como la salud y la educación.</p>
+            </div>
+        </div>
+
+        <!-- Áreas de click invisibles -->
+        <div class="click-area click-prev" onclick="prevPage()"></div>
+        <div class="click-area click-next" onclick="nextPage()"></div>
+
+        <!-- Navegación -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="prevPage()" id="prevBtn">‹</button>
+            <button class="nav-btn" onclick="nextPage()" id="nextBtn">›</button>
+        </div>
+
+        <!-- Contador de páginas -->
+        <div class="page-counter" id="pageCounter">1 / 14</div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const totalPages = 14; // 1 portada + 13 semanas
+
+        function showPage(pageIndex) {
+            const pages = document.querySelectorAll('.page');
+            
+            // Ocultar todas las páginas
+            pages.forEach((page, index) => {
+                page.classList.remove('active', 'prev');
+                if (index < pageIndex) {
+                    page.classList.add('prev');
+                } else if (index === pageIndex) {
+                    page.classList.add('active');
+                }
+            });
+
+            // Actualizar contador
+            document.getElementById('pageCounter').textContent = `${pageIndex + 1} / ${totalPages}`;
+            
+            // Actualizar botones de navegación
+            document.getElementById('prevBtn').disabled = pageIndex === 0;
+            document.getElementById('nextBtn').disabled = pageIndex === totalPages - 1;
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        }
+
+        // Navegación con teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevPage();
+            }
+        });
+
+        // Inicializar
+        showPage(0);
+    </script>
+</body>
+</html>
