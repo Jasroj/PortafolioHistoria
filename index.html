@@ -18,6 +18,7 @@
             margin: 0;
             padding: 0;
             overflow-x: hidden;
+            overflow-y: auto;
         }
 
         .notebook {
@@ -27,6 +28,7 @@
             position: relative;
             cursor: pointer;
             overflow-x: hidden;
+            overflow-y: visible;
         }
 
         .notebook::before {
@@ -51,6 +53,7 @@
             transform: translateX(100%);
             overflow-y: auto;
             box-sizing: border-box;
+            height: auto;
         }
 
         .page.active {
@@ -238,13 +241,18 @@
 
         /* Click areas */
         .click-area {
-            position: fixed;
-            top: 20%;
-            bottom: 20%;
-            width: 15%;
-            z-index: 5;
-            cursor: pointer;
-        }
+    position: fixed;
+    top: 20%;
+    bottom: 20%;
+    width: 15%;
+    z-index: 5;
+    cursor: pointer;
+    pointer-events: none; /* Añade esta línea */
+}
+
+.click-area:hover {
+    pointer-events: auto; /* Solo activa en hover */
+}
 
         .click-prev {
             left: 0;
@@ -295,7 +303,19 @@
             <p class="cover-course">Profesor: Fabián Vargas Román</p>
             <p class="cover-author">Jason Rojas Salas</p>
         </div>
+ <!-- Introducción -->
+        <div class="page" data-page="1">
+            <div class="page-header">
+                <h2 class="page-title">Introducción</h2>
+            </div>
+            <div class="page-content">
+                <p>El presente portafolio de evidencias corresponde al curso <em>Historia de la ciencia, la técnica y la tecnología (FH-302)</em>, impartido durante el segundo cuatrimestre en la Universidad Técnica Nacional. Su propósito es documentar, de manera ordenada y reflexiva, los aprendizajes adquiridos a lo largo de las diferentes semanas de clase, mediante la integración de actividades, análisis de lecturas, participación en foros, presentaciones grupales y visualización de materiales audiovisuales.</p>
 
+                <p>El curso permitió comprender el desarrollo histórico de la ciencia, la técnica y la tecnología, desde la prehistoria hasta los avances más recientes en nanotecnología, exploración espacial y energías limpias. A través de las actividades realizadas se buscó no solo el conocimiento teórico, sino también la capacidad crítica para relacionar los grandes inventos y descubrimientos con su impacto en la sociedad, la cultura y la vida cotidiana.</p>
+
+                <p>El portafolio refleja este proceso de aprendizaje progresivo, integrando experiencias tanto presenciales como asincrónicas, y destacando la importancia del trabajo colaborativo en proyectos de investigación, la reflexión crítica en foros virtuales y la apreciación de producciones culturales como el cine histórico. En este sentido, constituye una evidencia integral de cómo el curso fomentó no solo el conocimiento, sino también el análisis, la reflexión y la valoración del papel que han tenido la ciencia y la tecnología en la construcción de la sociedad contemporánea.</p>
+            </div>
+        </div>
         <!-- Primera Clase -->
         <div class="page" data-page="1">
             <div class="page-header">
@@ -615,6 +635,19 @@
                 <p>Además, se subrayaron las <strong>implicaciones sociales</strong> de estas tecnologías, como la necesidad de capacitar y reentrenar trabajadores desplazados por la robotización, y de mantener el equilibrio entre eficiencia tecnológica e interacción humana, especialmente en áreas sensibles como la salud y la educación.</p>
             </div>
         </div>
+         <!-- Conclusión -->
+        <div class="page" data-page="14">
+            <div class="page-header">
+                <h2 class="page-title">Conclusiones</h2>
+            </div>
+            <div class="page-content">
+                <p>El desarrollo de este portafolio ha permitido evidenciar que la ciencia, la técnica y la tecnología no son fenómenos aislados, sino procesos históricos profundamente ligados al contexto social, cultural, político y económico de cada época. A lo largo de las semanas de clase se constató que desde la domesticación del fuego en la prehistoria, pasando por los inventos de la Edad Moderna, hasta llegar a los desafíos de la robótica y el hidrógeno como combustible del futuro, cada avance ha transformado de manera decisiva la vida humana.</p>
+
+                <p>Entre los aprendizajes más relevantes se encuentra la comprensión del papel de la <strong>tecnología como motor de cambio social</strong>, la importancia de la <strong>investigación científica para responder a los problemas contemporáneos</strong>, y la necesidad de mantener un <strong>enfoque ético y crítico</strong> frente a los desarrollos tecnológicos. Asimismo, los proyectos grupales y las discusiones en foros fomentaron la capacidad de trabajo en equipo, la argumentación razonada y la construcción colectiva del conocimiento.</p>
+
+                <p>Finalmente, este portafolio demuestra que el curso contribuyó no solo a adquirir conocimientos históricos, sino también a fortalecer competencias analíticas, reflexivas y críticas. Me permitió reconocer que los avances de la humanidad son fruto de una interacción constante entre necesidad, creatividad e innovación, y que comprender esta historia es esencial para valorar el presente y proyectar el futuro de manera más consciente y responsable.</p>
+            </div>
+        </div>
 
         <!-- Áreas de click invisibles -->
         <div class="click-area click-prev" onclick="prevPage()"></div>
@@ -632,7 +665,7 @@
 
     <script>
         let currentPage = 0;
-        const totalPages = 14; // 1 portada + 13 semanas
+        const totalPages = 16; // 1 portada + 13 semanas
 
         function showPage(pageIndex) {
             const pages = document.querySelectorAll('.page');
